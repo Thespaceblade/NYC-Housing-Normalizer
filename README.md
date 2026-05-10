@@ -26,6 +26,33 @@ The commute panel talks to `/api/routing-info` and `/api/commute-matrix` when yo
 use `py -3 -m nyc_housing.cli serve`; a plain static host falls back to approximate
 commute estimates only.
 
+### Publish to GitHub (for Bolt.new import)
+
+This repo is initialized with `main` as the default branch. Push it once, then
+in Bolt choose **Import from GitHub** and select this repository.
+
+**Option A: GitHub CLI** (install from https://cli.github.com/, then):
+
+```powershell
+cd "path\to\NYC-Housing-Normalizer"
+gh auth login
+gh repo create NYC-Housing-Normalizer --public --source=. --remote=origin --push
+```
+
+Use another name if `NYC-Housing-Normalizer` is taken. Add `--private` if you want a private repo.
+
+**Option B: GitHub website**
+
+1. Create a new empty repository on GitHub (no README, no `.gitignore`).
+2. Run:
+
+```powershell
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
+git push -u origin main
+```
+
+Use SSH (`git@github.com:...`) instead if you prefer.
+
 ## Quickstart
 
 ```powershell
