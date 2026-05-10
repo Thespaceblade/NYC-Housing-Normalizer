@@ -1,0 +1,65 @@
+# Three-service layout:
+#   pipeline  - one-shot container that downloads + builds outputs/ (profile: tools).
+#   web       - long-running nginx that serves outputs/ on http://localhost:8080
+#               (static only; no commute API).
+#   routing   - Python `serve` mode that hosts outputs/ AND /api/commute-matrix
+#               on http://localhost:8000. Use this when you want real travel
+#               time scoring in the viewer.
+#
+# Typical workflow:
+#   docker compose --profile tools run --rm pipeline all --boroughs MN BK
+#   docker compose up -d routing             # viewer + commute API on :8000
+#   # or, for static-only hosting without the routing proxy:
+#   docker compose up -d web                 # viewer on :8080
+#
+# Re-run the pipeline whenever you want fresh data; web/routing just read the volume.
+
+services:
+  pipeline:
+    build: .
+    image: nyc-housing-normalizer:latest
+    container_name: nyc-housing-pipeline
+    profiles: ["tools"]
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      # `${VAR:-}` falls back to empty so missing tokens don't break unrelated commands.
+      APIFY_TOKEN: ${APIFY_TOKEN:-}
+      RENTCAST_API_KEY: ${RENTCAST_API_KEY:-}
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+    # CMD comes from the Dockerfile (`all`); override on the CLI, e.g.
+    #   docker compose --profile tools run --rm pipeline download
+    #   docker compose --profile tools run --rm pipeline build --boroughs MN
+    #   docker compose --profile tools run --rm pipeline apify-download --boroughs MN --max-items 500 --max-cost 1
+    #   docker compose --profile tools run --rm pipeline apify-build
+
+  web:
+    image: nginx:alpine
+    container_name: nyc-housing-web
+    depends_on: []
+    ports:
+      - "8080:80"
+    volumes:
+      - ./outputs:/usr/share/nginx/html:ro
+    restart: unless-stopped
+
+  routing:
+    build: .
+    image: nyc-housing-normalizer:latest
+    container_name: nyc-housing-routing
+    depends_on: []
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      ROUTING_PROVIDER: ${ROUTING_PROVIDER:-}
+    volumes:
+      - ./outputs:/app/outputs:ro
+    command: ["serve", "--host", "0.0.0.0", "--port", "8000"]
+    restart: unless-stopped

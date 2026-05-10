@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYC Housing Normalizer</title>
+  <meta name="theme-color" content="#0f1419" />
+  <meta name="description" content="Every NYC sale and listing we can see, priced against a transparent model." />
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet"
+        href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet"
+        href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="assets/logo.svg" alt="" width="36" height="36" />
+      <div class="brand-text">
+        <h1>NYC Housing Normalizer</h1>
+        <p class="tagline">Every NYC sale and listing we can see, priced against a transparent model.</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-stats" id="topbar-stats">Loading…</div>
+      <div class="topbar-freshness" id="topbar-freshness"></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>Map mode</h2>
+        <div class="mode-toggle" role="tablist" aria-label="Map mode">
+          <button type="button" class="mode-btn active" data-mode="auto" role="tab">
+            Auto
+          </button>
+          <button type="button" class="mode-btn" data-mode="overview" role="tab">
+            Overview heat
+          </button>
+          <button type="button" class="mode-btn" data-mode="explore" role="tab">
+            Explore pins
+          </button>
+        </div>
+        <p class="hint" id="mode-hint">Auto switches to pins as you zoom in.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Show on map</h2>
+        <div class="record-types">
+          <label class="record-type" data-type="dof_sale">
+            <input type="checkbox" id="rt-dof_sale" checked />
+            <span class="record-dot dof_sale"></span>
+            <span class="record-text">
+              <strong>Recent sales</strong>
+              <span class="hint" id="rt-count-dof_sale">…</span>
+            </span>
+          </label>
+          <label class="record-type" data-type="listing_sale">
+            <input type="checkbox" id="rt-listing_sale" checked />
+            <span class="record-dot listing_sale"></span>
+            <span class="record-text">
+              <strong>For sale now</strong>
+              <span class="hint" id="rt-count-listing_sale">…</span>
+            </span>
+          </label>
+          <label class="record-type" data-type="listing_rent">
+            <input type="checkbox" id="rt-listing_rent" checked />
+            <span class="record-dot listing_rent"></span>
+            <span class="record-text">
+              <strong>For rent now</strong>
+              <span class="hint" id="rt-count-listing_rent">…</span>
+            </span>
+          </label>
+        </div>
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-preset="buy">Buying</button>
+          <button type="button" class="preset-btn" data-preset="rent">Renting</button>
+          <button type="button" class="preset-btn" data-preset="all">Everything</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Where</h2>
+        <label>Borough
+          <select id="filter-borough" multiple size="5"></select>
+        </label>
+        <label>Neighborhood
+          <select id="filter-nta">
+            <option value="">All neighborhoods</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>Price &amp; deal</h2>
+        <label>Price range
+          <div class="range-row">
+            <input id="price-min" type="number" min="0" step="50000" placeholder="min" />
+            <input id="price-max" type="number" min="0" step="50000" placeholder="max" />
+          </div>
+          <p class="hint">Applies to whichever record types you have on. Rent values are monthly.</p>
+        </label>
+        <label>Deal vs model
+          <div class="range-row">
+            <input id="resid-min" type="number" step="0.05" placeholder="-0.7" />
+            <input id="resid-max" type="number" step="0.05" placeholder="0.7" />
+          </div>
+          <p class="hint">More negative = priced under the model. -0.30 ≈ ~26% under.</p>
+        </label>
+        <label>Year built (min)
+          <input id="year-built-min" type="number" min="1800" max="2030" placeholder="any" />
+        </label>
+        <label>Building type
+          <select id="filter-class">
+            <option value="">All</option>
+          </select>
+        </label>
+        <label>Sort list by
+          <select id="sort-by">
+            <option value="user_score_desc">Best fit for me</option>
+            <option value="residual_asc">Best market deal (residual)</option>
+            <option value="residual_desc">Most overpriced (residual)</option>
+            <option value="event_date_desc">Most recent</option>
+            <option value="sale_price_asc">Lowest price</option>
+            <option value="sale_price_desc">Highest price</option>
+            <option value="nearest_subway_m">Closest subway</option>
+            <option value="commute_asc">Shortest commute</option>
+          </select>
+        </label>
+        <button id="reset-filters" class="ghost">Reset filters</button>
+      </section>
+
+      <section class="panel collapsible" data-collapsed="true">
+        <button type="button" class="panel-toggle" aria-expanded="false">
+          <h2>Layers</h2>
+          <span class="chev">▸</span>
+        </button>
+        <div class="panel-body">
+          <label class="checkbox">
+            <input type="checkbox" id="layer-subway" /> Subway lines
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="layer-entrances" /> Subway entrances
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="layer-work" checked /> Show my work location
+          </label>
+          <p class="hint">Toggle transit access on to compare commute walks.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Personalization</h2>
+        <p class="hint" id="prefs-summary-line">No preferences yet.</p>
+        <button id="open-prefs" class="ghost">Your preferences</button>
+        <button id="reset-prefs" class="ghost">Reset to defaults</button>
+      </section>
+
+      <section class="panel small">
+        <p class="caveat" id="dataset-caveat">
+          We merge NYC DOF sales (historical), live Zillow listings (third-party, may be stale or
+          incomplete), and rental asks. No public source covers every NYC unit. Residuals reflect
+          observable traits only. Condition, view, and noise are not in the model.
+        </p>
+      </section>
+    </aside>
+
+    <section class="map-and-list">
+      <div id="map">
+        <div class="map-legend" id="map-legend" hidden>
+          <span class="legend-label" id="legend-label">Area deal</span>
+          <div class="legend-bar" id="legend-bar"></div>
+          <div class="legend-ticks" id="legend-ticks">
+            <span>Below model</span>
+            <span>At model</span>
+            <span>Above model</span>
+          </div>
+        </div>
+      </div>
+      <aside class="list-panel" id="list-panel">
+        <header class="list-header">
+          <span id="list-count">…</span>
+          <span class="hint">click a row to fly to it</span>
+        </header>
+        <ul id="list"></ul>
+        <div class="empty-state" id="empty-state" hidden>
+          <h3 id="empty-title">No properties to show</h3>
+          <p class="hint" id="empty-body">Try widening the filters or enabling more record types.</p>
+        </div>
+      </aside>
+      <aside class="detail-panel" id="detail-panel" hidden></aside>
+    </section>
+  </main>
+
+  <div class="prefs-overlay" id="prefs-overlay" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="prefs.js"></script>
+  <script src="commute.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

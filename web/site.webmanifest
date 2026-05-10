@@ -1,0 +1,13 @@
+{
+  "name": "NYC Housing Normalizer",
+  "short_name": "NYC Housing",
+  "description": "Every NYC sale and listing we can see, priced against a transparent model.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f1419",
+  "theme_color": "#0f1419",
+  "icons": [
+    { "src": "assets/logo.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" },
+    { "src": "assets/favicon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" }
+  ]
+}

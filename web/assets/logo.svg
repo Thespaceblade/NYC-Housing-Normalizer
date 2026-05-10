@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <title>NYC Housing Normalizer</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0f1419" />
+  <g stroke="#4ea1ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 44 V26 L22 18 L32 26 L42 18 L52 26 V44" fill="none" />
+    <path d="M12 44 H52" />
+  </g>
+  <g fill="#4ea1ff">
+    <rect x="18" y="32" width="3" height="3" rx="0.5" />
+    <rect x="24" y="32" width="3" height="3" rx="0.5" />
+    <rect x="29" y="32" width="3" height="3" rx="0.5" />
+    <rect x="35" y="32" width="3" height="3" rx="0.5" />
+    <rect x="41" y="32" width="3" height="3" rx="0.5" />
+    <rect x="46" y="32" width="3" height="3" rx="0.5" />
+  </g>
+  <path d="M12 51 C 22 47, 32 55, 42 49 S 56 47, 56 47"
+        stroke="#2ecc71" stroke-width="2.4" stroke-linecap="round" fill="none" />
+</svg>

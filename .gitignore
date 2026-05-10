@@ -1,0 +1,14 @@
+data/raw/
+data/processed/
+outputs/
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.DS_Store
+.ipynb_checkpoints/
+
+# Secrets. Keep API tokens out of version control.
+.env
+.env.local
+*.env.local
