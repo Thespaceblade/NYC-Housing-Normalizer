@@ -700,15 +700,19 @@ function renderMarkers() {
 function renderList() {
   const total = state.filtered.length;
   els.emptyState.hidden = total > 0;
+  const resultsTitle = document.getElementById("results-title");
   if (total === 0) {
     els.list.replaceChildren();
     els.listCount.textContent = "0 results";
+    if (resultsTitle) resultsTitle.textContent = "0 results";
     refreshEmptyCopy();
     return;
   }
   const limit = Math.min(total, MAX_LIST_ROWS);
-  els.listCount.textContent = total.toLocaleString() +
-    (total > limit ? ` results (showing top ${limit})` : " results");
+  const countText = total.toLocaleString() +
+    (total > limit ? ` (top ${limit})` : "");
+  els.listCount.textContent = countText + " results";
+  if (resultsTitle) resultsTitle.textContent = countText + " properties";
 
   const frag = document.createDocumentFragment();
   for (let i = 0; i < limit; i++) {
@@ -720,30 +724,24 @@ function renderList() {
     if (id === state.activeId) li.classList.add("active");
     const verdict = verdictBucket(p._userScore, p.residual);
     const sqft = sqftOf(p);
-    const bedsLine = (p.bedrooms != null || p.bathrooms != null)
-      ? `<span>${p.bedrooms ?? NA}bd · ${p.bathrooms ?? NA}ba</span>` : "";
-    const yearLine = p.year_built_clean ? `<span>built ${p.year_built_clean}</span>` : "";
-    const commuteLine = p._commuteMinutes != null
-      ? `<span>${fmtMinutes(p._commuteMinutes, { approximate: p._commuteApproximate })} to work</span>`
+    const bedsTag = (p.bedrooms != null || p.bathrooms != null)
+      ? `<span class="tag">${p.bedrooms ?? "?"}bd · ${p.bathrooms ?? "?"}ba</span>` : "";
+    const sqftTag = sqft ? `<span class="tag">${Math.round(sqft).toLocaleString()} sqft</span>` : "";
+    const subwayTag = (p.nearest_subway_m != null && isFinite(p.nearest_subway_m))
+      ? `<span class="tag">${fmtMeters(p.nearest_subway_m)} subway</span>` : "";
+    const commuteTag = p._commuteMinutes != null
+      ? `<span class="tag">${fmtMinutes(p._commuteMinutes, { approximate: p._commuteApproximate })} commute</span>`
       : "";
-    const typePill = `<span class="record-pill ${p.record_type}">${RECORD_TYPE_LABELS[p.record_type] || p.record_type}</span>`;
+    const typeTag = `<span class="tag ${p.record_type}">${RECORD_TYPE_LABELS[p.record_type] || p.record_type}</span>`;
 
     li.innerHTML = `
-      <div class="row-top">
-        <strong>${fmtCurrency(priceOf(p), { perMonth: isRent(p) })}</strong>
-        <span class="deal-pill" style="background:${verdict.color};color:#0f1419">${verdict.tag}</span>
+      <div class="card-top">
+        <span class="card-price">${fmtCurrency(priceOf(p), { perMonth: isRent(p) })}</span>
+        <span class="card-verdict" style="background:${verdict.color}">${verdict.tag}</span>
       </div>
-      <div class="row-meta">
-        ${typePill}
-        <span>${p.address || NA}</span>
-        <span>${p.nta_name || p.neighborhood || ""}</span>
-      </div>
-      <div class="row-meta">
-        <span>${sqft ? Math.round(sqft).toLocaleString() + " sqft" : "no sqft"}</span>
-        ${bedsLine}
-        ${yearLine}
-        <span>${fmtMeters(p.nearest_subway_m)} to subway</span>
-        ${commuteLine}
+      <div class="card-address">${p.address || (p.nta_name || p.neighborhood || NA)}</div>
+      <div class="card-tags">
+        ${typeTag}${bedsTag}${sqftTag}${subwayTag}${commuteTag}
       </div>
     `;
     li.addEventListener("click", () => openDetail(feat));
@@ -1095,13 +1093,13 @@ function renderWorkLayer() {
 
 function setMode(mode) {
   state.mapMode = mode;
-  for (const btn of document.querySelectorAll(".mode-btn")) {
+  for (const btn of document.querySelectorAll(".mode-chip")) {
     btn.classList.toggle("active", btn.dataset.mode === mode);
   }
   if (mode === "auto") {
-    els.modeHint.textContent = "Auto switches to pins as you zoom in.";
+    els.modeHint.textContent = "Switches to pins as you zoom in.";
   } else if (mode === "overview") {
-    els.modeHint.textContent = "Always show the area heat. Click a cell area on the map to zoom in.";
+    els.modeHint.textContent = "Always show the area heat.";
   } else {
     els.modeHint.textContent = "Always show individual pins, clustered when dense.";
   }
@@ -1118,7 +1116,7 @@ function setRecordTypeCheckboxes(types) {
 
 function highlightActivePreset(preset) {
   state._activePreset = preset;
-  for (const btn of document.querySelectorAll(".preset-btn")) {
+  for (const btn of document.querySelectorAll(".preset-chip")) {
     btn.classList.toggle("active", btn.dataset.preset === preset);
   }
 }
@@ -1190,21 +1188,32 @@ function bindFilters() {
     }
     refresh();
   });
-  for (const btn of document.querySelectorAll(".mode-btn")) {
+  for (const btn of document.querySelectorAll(".mode-chip")) {
     btn.addEventListener("click", () => setMode(btn.dataset.mode));
   }
-  for (const btn of document.querySelectorAll(".preset-btn")) {
+  for (const btn of document.querySelectorAll(".preset-chip")) {
     btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
   }
-  for (const sec of document.querySelectorAll(".panel.collapsible")) {
-    const toggle = sec.querySelector(".panel-toggle");
-    if (!toggle) continue;
-    toggle.addEventListener("click", () => {
-      const collapsed = sec.dataset.collapsed === "true";
-      sec.dataset.collapsed = collapsed ? "false" : "true";
-      toggle.setAttribute("aria-expanded", collapsed ? "true" : "false");
+
+  // Tab navigation
+  for (const tab of document.querySelectorAll(".nav-tab")) {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.tab;
+      for (const t of document.querySelectorAll(".nav-tab")) {
+        t.classList.toggle("active", t.dataset.tab === target);
+      }
+      for (const panel of document.querySelectorAll(".sidebar-inner")) {
+        panel.classList.toggle("hidden", panel.id !== `tab-${target}`);
+      }
     });
   }
+
+  // Extra prefs open buttons
+  const openPrefs2 = document.getElementById("open-prefs-2");
+  if (openPrefs2) openPrefs2.addEventListener("click", () => window.HousingPrefs?.open());
+  const openPrefsAi = document.getElementById("open-prefs-ai");
+  if (openPrefsAi) openPrefsAi.addEventListener("click", () => window.HousingPrefs?.open());
+
   els.map.on("click", (e) => {
     if (!els.detailPanel.hidden && !e.originalEvent.target.closest(".detail-panel")) {
       closeDetail();
