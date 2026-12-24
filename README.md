@@ -1,4 +1,8 @@
-# NYC Housing Normalizer
+<h1 align="center">NYC Housing Normalizer</h1>
+
+<p align="center">Which homes sold for less than they should have?</p>
+
+<img src=".github/images/banner.png" width="100%" alt="NYC Housing Normalizer">
 
 A Zillow-style map of NYC residential **sales** priced against a transparent
 hedonic model. Each point's color is the residual `log(sale_price) -
