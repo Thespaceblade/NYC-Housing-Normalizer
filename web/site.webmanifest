@@ -1,6 +1,6 @@
 {
-  "name": "NYC Housing Normalizer",
-  "short_name": "NYC Housing",
+  "name": "Homefront NYC",
+  "short_name": "Homefront",
   "description": "Every NYC sale and listing we can see, priced against a transparent model.",
   "start_url": "./",
   "display": "standalone",

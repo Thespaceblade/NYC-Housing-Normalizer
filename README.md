@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset=".github/images/cover.jpg">
   <source type="image/avif" srcset=".github/images/cover.avif">
-  <img src=".github/images/cover.webp" width="100%" alt="NYC Housing Normalizer: which homes sold for less than they should have?">
+  <img src=".github/images/cover.webp" width="100%" alt="Homefront NYC: which homes sold for less than they should have?">
 </picture>
 
 <p align="center">Which homes sold for less than they should have?</p>
@@ -12,7 +12,7 @@
   <a href="https://nychousing.jasonindata.com"><img src=".github/images/map.jpg" width="100%" alt="The map zoomed in on Bedford-Stuyvesant, with one recent sale open and compared with the price the model expected"></a>
 </p>
 
-A map of a year of NYC home sales, each compared with what a transparent
+**Homefront NYC** is a map of a year of NYC home sales, each compared with what a transparent
 hedonic model expected it to sell for given its size, age, building type,
 transit access and neighborhood. Green sold **below** the expected price, red
 above it.
