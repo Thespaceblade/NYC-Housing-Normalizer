@@ -6,10 +6,10 @@
 
 <p align="center">Which homes sold for less than they should have?</p>
 
-<p align="center"><a href="https://housing.jasonindata.com"><b>housing.jasonindata.com</b></a></p>
+<p align="center"><a href="https://nychousing.jasonindata.com"><b>nychousing.jasonindata.com</b></a></p>
 
 <p align="center">
-  <a href="https://housing.jasonindata.com"><img src=".github/images/map.jpg" width="100%" alt="The map zoomed in on Bedford-Stuyvesant, with one recent sale open and compared with the price the model expected"></a>
+  <a href="https://nychousing.jasonindata.com"><img src=".github/images/map.jpg" width="100%" alt="The map zoomed in on Bedford-Stuyvesant, with one recent sale open and compared with the price the model expected"></a>
 </p>
 
 A Zillow-style map of NYC residential **sales** priced against a transparent
