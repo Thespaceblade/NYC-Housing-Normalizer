@@ -523,10 +523,13 @@ function scoreFeatures(features, prefs, ntaMetrics) {
 
 function buildMap() {
   els.map = L.map("map", { preferCanvas: true }).setView(NYC_CENTER, DEFAULT_ZOOM);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png", {
+  // OpenStreetMap's own tiles need no API key. They are light, so the
+  // `basemap-dark` class tones them down to match the UI (see styles.css).
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
+    className: "basemap-dark",
     attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(els.map);
 
   // Dedicated panes so the heat draws above the basemap but below transit.

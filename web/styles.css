@@ -1130,3 +1130,8 @@ button.ghost:hover { background: var(--surface-2); border-color: var(--border-ho
   .results-panel { display: none; }
   .detail-panel { width: 100%; }
 }
+
+/* Basemap: darken OpenStreetMap's light tiles. */
+.basemap-dark {
+  filter: invert(1) hue-rotate(180deg) grayscale(0.75) brightness(0.8) contrast(0.9);
+}

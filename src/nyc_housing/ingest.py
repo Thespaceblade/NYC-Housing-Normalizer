@@ -30,11 +30,14 @@ BOROUGH_CODE_TO_NAME = {
 
 def _stream_download(url: str, dest: Path, label: str) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
+    # Write to a side file first so an interrupted download is never mistaken
+    # for a complete cached one.
+    part = dest.with_name(dest.name + ".part")
     with requests.get(url, stream=True, timeout=120) as resp:
         resp.raise_for_status()
         total = int(resp.headers.get("Content-Length", 0)) or None
         chunk = 1 << 15
-        with open(dest, "wb") as f, tqdm(
+        with open(part, "wb") as f, tqdm(
             total=total,
             unit="B",
             unit_scale=True,
@@ -46,6 +49,7 @@ def _stream_download(url: str, dest: Path, label: str) -> None:
                     continue
                 f.write(buf)
                 bar.update(len(buf))
+    part.replace(dest)
 
 
 def download_dataset(spec: config.DatasetSpec, *, force: bool = False) -> Path:
@@ -77,9 +81,13 @@ def _bbl_from_parts(borough_num: pd.Series, block: pd.Series, lot: pd.Series) ->
     return out
 
 
-def _normalize_money(series: pd.Series) -> pd.Series:
+def _to_number(series: pd.Series) -> pd.Series:
+    """Parse numbers that may carry ``$`` signs or thousands separators."""
     s = series.astype("string").str.replace(r"[\$,]", "", regex=True).str.strip()
-    return pd.to_numeric(s, errors="coerce")
+    # Plain float64: string input would otherwise give a nullable Int64 column,
+    # which rejects the fractional fallbacks used in feature engineering.
+    values = pd.to_numeric(s, errors="coerce").to_numpy(dtype="float64", na_value=float("nan"))
+    return pd.Series(values, index=series.index)
 
 
 def load_sales(*, force_reload: bool = False) -> pd.DataFrame:
@@ -103,6 +111,7 @@ def load_sales(*, force_reload: bool = False) -> pd.DataFrame:
     aliases = {
         "tax_class_at_time_of_sale": "tax_class_at_sale",
         "building_class_at_time_of_sale": "building_class_at_sale",
+        "building_class_at_time_of": "building_class_at_sale",
         "land_square_feet": "land_sqft",
         "gross_square_feet": "gross_sqft",
         "ease_ment": "easement",
@@ -114,12 +123,12 @@ def load_sales(*, force_reload: bool = False) -> pd.DataFrame:
     df["borough_code"] = df["borough_num"].map(BOROUGH_NUM_TO_CODE).astype("string")
     df["bbl"] = _bbl_from_parts(df["borough_num"], df["block"], df["lot"])
 
-    df["sale_price"] = _normalize_money(df["sale_price"])
+    df["sale_price"] = _to_number(df["sale_price"])
     df["sale_date"] = pd.to_datetime(df["sale_date"], errors="coerce")
     for col in ("residential_units", "commercial_units", "total_units",
                 "land_sqft", "gross_sqft", "year_built"):
         if col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors="coerce")
+            df[col] = _to_number(df[col])
     df["zip_code"] = df.get("zip_code", pd.Series(dtype="string")).astype("string")
 
     keep = [
@@ -142,19 +151,9 @@ def load_pluto(*, force_reload: bool = False) -> pd.DataFrame:
         return pd.read_parquet(cache)
 
     raw = download_dataset(config.PLUTO)
-    wanted = [
-        "bbl", "borough", "block", "lot", "address",
-        "zipcode", "cd", "council", "schooldist",
-        "bldgclass", "landuse", "ownertype",
-        "lotarea", "bldgarea", "resarea", "comarea",
-        "numbldgs", "numfloors", "unitsres", "unitstotal",
-        "yearbuilt", "yearalter1",
-        "assesstot", "assessland",
-        "latitude", "longitude",
-    ]
     df = pd.read_csv(
         raw,
-        usecols=lambda c: c.strip().lower() in wanted,
+        usecols=lambda c: c.strip().lower() in config.PLUTO_COLUMNS,
         dtype=str,
         low_memory=False,
     )
@@ -170,7 +169,7 @@ def load_pluto(*, force_reload: bool = False) -> pd.DataFrame:
         if col in df.columns:
             df[col] = pd.to_numeric(df[col], errors="coerce")
 
-    df["bbl"] = df["bbl"].astype("string").str.replace(r"\.0$", "", regex=True).str.strip()
+    df["bbl"] = df["bbl"].astype("string").str.replace(r"\.0+$", "", regex=True).str.strip()
 
     df.to_parquet(cache, index=False)
     return df

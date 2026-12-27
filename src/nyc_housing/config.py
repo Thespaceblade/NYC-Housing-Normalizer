@@ -3,12 +3,29 @@
 Dataset slugs are pinned to the IDs documented in the project plan. They are
 the source of truth at the time this repository was authored; if a Socrata or
 data.gov dataset is moved, update only the URLs in this file.
+
+The tabular feeds use Socrata's ``/resource/<id>.csv`` API. The older
+``/api/views/<id>/rows.csv`` export links were shut off in December 2026 and
+now answer 410 Gone. The API returns 1,000 rows unless ``$limit`` is set.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+
+ROW_LIMIT = 5_000_000  # comfortably above the largest feed (PLUTO, ~860k rows)
+
+PLUTO_COLUMNS = (
+    "bbl", "borough", "block", "lot", "address",
+    "zipcode", "cd", "council", "schooldist",
+    "bldgclass", "landuse", "ownertype",
+    "lotarea", "bldgarea", "resarea", "comarea",
+    "numbldgs", "numfloors", "unitsres", "unitstotal",
+    "yearbuilt", "yearalter1",
+    "assesstot", "assessland",
+    "latitude", "longitude",
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
@@ -30,14 +47,17 @@ class DatasetSpec:
 
 SALES = DatasetSpec(
     name="dof_rolling_sales",
-    url="https://data.cityofnewyork.us/api/views/usep-8jbt/rows.csv?accessType=DOWNLOAD",
+    url=f"https://data.cityofnewyork.us/resource/usep-8jbt.csv?$limit={ROW_LIMIT}",
     raw_filename="dof_rolling_sales.csv",
     description="NYC Department of Finance citywide rolling calendar sales.",
 )
 
 PLUTO = DatasetSpec(
     name="pluto_tabular",
-    url="https://data.cityofnewyork.us/api/views/64uk-42ks/rows.csv?accessType=DOWNLOAD",
+    url=(
+        f"https://data.cityofnewyork.us/resource/64uk-42ks.csv?$limit={ROW_LIMIT}"
+        f"&$select={','.join(PLUTO_COLUMNS)}"
+    ),
     raw_filename="pluto.csv",
     description="NYC Primary Land Use Tax Lot Output, tabular (with Latitude/Longitude).",
 )
@@ -51,14 +71,14 @@ GTFS_SUBWAY = DatasetSpec(
 
 SUBWAY_ENTRANCES = DatasetSpec(
     name="mta_subway_entrances",
-    url="https://data.ny.gov/api/views/i9wp-a4ja/rows.csv?accessType=DOWNLOAD",
+    url=f"https://data.ny.gov/resource/i9wp-a4ja.csv?$limit={ROW_LIMIT}",
     raw_filename="subway_entrances.csv",
     description="MTA subway entrances and exits with lat/lon and route lists.",
 )
 
 NTAS = DatasetSpec(
     name="nyc_ntas_2020",
-    url="https://data.cityofnewyork.us/api/geospatial/9nt8-h7nd?method=export&format=GeoJSON",
+    url="https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=5000",
     raw_filename="ntas_2020.geojson",
     description="NYC 2020 Neighborhood Tabulation Areas.",
 )

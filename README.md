@@ -6,6 +6,10 @@
 
 <p align="center">Which homes sold for less than they should have?</p>
 
+<p align="center">
+  <img src=".github/images/map.jpg" width="100%" alt="The map zoomed in on Bedford-Stuyvesant, with one recent sale open and compared with the price the model expected">
+</p>
+
 A Zillow-style map of NYC residential **sales** priced against a transparent
 hedonic model. Each point's color is the residual `log(sale_price) -
 log(expected_price)`: green points are priced **below** what the model expects
@@ -110,7 +114,8 @@ service (recommended; serves the commute API too) or `web` (static only).
 
 All open data, all linkable from the project plan. The URLs are pinned in
 [`src/nyc_housing/config.py`](src/nyc_housing/config.py); update there if a
-portal slug ever moves.
+portal slug ever moves. No API key is needed for any of them. The map background
+is [OpenStreetMap](https://www.openstreetmap.org/copyright), which needs no key either.
 
 - **DOF rolling sales** (`usep-8jbt` on NYC Open Data): transaction price,
   date, BBL, building class.
@@ -140,6 +145,13 @@ For each sale, the pipeline fits a Ridge regression on `log(sale_price)` using:
 percent above/below the model's expectation. Coefficients are written out to
 [`outputs/manifest.json`](outputs/manifest.json) so the formula is fully
 inspectable.
+
+## Tests
+
+```bash
+python -m pip install pytest
+python -m pytest tests
+```
 
 ## Repo layout
 
