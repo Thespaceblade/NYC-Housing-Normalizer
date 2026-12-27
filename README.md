@@ -6,8 +6,10 @@
 
 <p align="center">Which homes sold for less than they should have?</p>
 
+<p align="center"><a href="https://housing.jasonindata.com"><b>housing.jasonindata.com</b></a></p>
+
 <p align="center">
-  <img src=".github/images/map.jpg" width="100%" alt="The map zoomed in on Bedford-Stuyvesant, with one recent sale open and compared with the price the model expected">
+  <a href="https://housing.jasonindata.com"><img src=".github/images/map.jpg" width="100%" alt="The map zoomed in on Bedford-Stuyvesant, with one recent sale open and compared with the price the model expected"></a>
 </p>
 
 A Zillow-style map of NYC residential **sales** priced against a transparent
@@ -145,6 +147,12 @@ For each sale, the pipeline fits a Ridge regression on `log(sale_price)` using:
 percent above/below the model's expectation. Coefficients are written out to
 [`outputs/manifest.json`](outputs/manifest.json) so the formula is fully
 inspectable.
+
+## Live site
+
+[`publish-map.yml`](.github/workflows/publish-map.yml) rebuilds the map from the latest
+city data every month, and whenever the code changes, then publishes it to
+GitHub Pages. The live site is static, so its commute times are estimates.
 
 ## Tests
 
