@@ -12,58 +12,23 @@
   <a href="https://nychousing.jasonindata.com"><img src=".github/images/map.jpg" width="100%" alt="The map zoomed in on Bedford-Stuyvesant, with one recent sale open and compared with the price the model expected"></a>
 </p>
 
-A Zillow-style map of NYC residential **sales** priced against a transparent
-hedonic model. Each point's color is the residual `log(sale_price) -
-log(expected_price)`: green points are priced **below** what the model expects
-for those traits (size, age, transit, neighborhood, time of sale), red points
-above. Layers include subway lines from MTA GTFS so you can see what's
-plausibly within walking distance.
+A map of a year of NYC home sales, each compared with what a transparent
+hedonic model expected it to sell for given its size, age, building type,
+transit access and neighborhood. Green sold **below** the expected price, red
+above it.
 
-This is an **open-data MVP**: it shows recent sales, not live for-sale or rental
-inventory. The Phase 2 plan is to plug in a listing feed via the same pipeline.
+- **Search** by borough, neighborhood, price, building type or gap to the model.
+- **Neighborhoods** ranks about 180 areas by median price, price per square
+  foot, subway access or fit with your own priorities.
+- **Compare** puts up to three sales side by side.
+- **Preferences** re-scores everything around your budget, commute and
+  priorities. Your answers stay in your browser.
 
-## UI development (Bolt.new, StackBlitz, and similar)
-
-The browser UI lives under [`web/`](web/). It expects to be served over HTTP with
-GeoJSON and JSON siblings next to `index.html` (for example `unified.geojson`,
-`ntas.geojson`). Those files are produced into [`outputs/`](outputs/) by the
-Python pipeline and are **not** committed (large generated artifacts).
-
-**Working on layout or styling in Bolt:** import this repo from GitHub, then
-either (a) set the preview root to `web/` and add tiny fixture files if needed,
-or (b) run `py -3 -m nyc_housing.cli unified` locally and copy the generated
-assets from `outputs/` next to `web/index.html` for a full map while you iterate.
-
-The commute panel talks to `/api/routing-info` and `/api/commute-matrix` when you
-use `py -3 -m nyc_housing.cli serve`; a plain static host falls back to approximate
-commute estimates only.
-
-### Publish to GitHub (for Bolt.new import)
-
-This repo is initialized with `main` as the default branch. Push it once, then
-in Bolt choose **Import from GitHub** and select this repository.
-
-**Option A: GitHub CLI** (install from https://cli.github.com/, then):
-
-```powershell
-cd "path\to\NYC-Housing-Normalizer"
-gh auth login
-gh repo create NYC-Housing-Normalizer --public --source=. --remote=origin --push
-```
-
-Use another name if `NYC-Housing-Normalizer` is taken. Add `--private` if you want a private repo.
-
-**Option B: GitHub website**
-
-1. Create a new empty repository on GitHub (no README, no `.gitignore`).
-2. Run:
-
-```powershell
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
-git push -u origin main
-```
-
-Use SSH (`git@github.com:...`) instead if you prefer.
+**What it covers:** one- to three-family houses and small rental buildings.
+Condos and co-ops are left out because the city's sales file doesn't give
+their size. These are past sales, not homes for sale; live listings are
+[optional](#live-listings-via-apify-zillow-search-scraper) and need your own
+API token.
 
 ## Quickstart
 
@@ -114,7 +79,7 @@ service (recommended; serves the commute API too) or `web` (static only).
 
 ## Data sources
 
-All open data, all linkable from the project plan. The URLs are pinned in
+All open data. The URLs are pinned in
 [`src/nyc_housing/config.py`](src/nyc_housing/config.py); update there if a
 portal slug ever moves. No API key is needed for any of them. The map background
 is [OpenStreetMap](https://www.openstreetmap.org/copyright), which needs no key either.
@@ -141,10 +106,16 @@ For each sale, the pipeline fits a Ridge regression on `log(sale_price)` using:
 | `nearest_subway_m`, `subway_count_400m`, `subway_count_800m` | Transit access. |
 | `borough_code` (one-hot) | Macro location. |
 | `building_class_letter` | DOF class A/B/C/D/R… is a strong housing-type signal. |
+| `nta_code`, `school_district` | Neighborhood, once an area has enough sales. |
 | `sale_year_quarter` | Absorbs market-wide moves so residuals are *relative*. |
 
 `residual = actual log price - predicted log price`. `exp(residual) - 1` is the
-percent above/below the model's expectation. Coefficients are written out to
+percent above/below the model's expectation. The model explains about 70% of
+the variation in log prices (R², about the same in 5-fold cross-validation).
+
+Sales more than about half below or double the expected price are marked
+**Unusual price** and earn no deal credit: gaps that large are often family
+transfers, partial sales or record errors. Coefficients are written out to
 [`outputs/manifest.json`](outputs/manifest.json) so the formula is fully
 inspectable.
 
@@ -182,6 +153,8 @@ src/nyc_housing/
   cli.py               # `nyc-housing` CLI entrypoint
 web/
   index.html, app.js, styles.css   # static Leaflet front end
+  panels.js                        # Neighborhoods and Compare tabs
+  prefs.js, commute.js             # preferences wizard, commute estimates
 outputs/                            # generated by `cli build`
 ```
 
@@ -195,10 +168,10 @@ into one map. Each feature carries a `record_type`:
 - `listing_rent`: Zillow for-rent listing scored against a small
   `log(monthly_rent)` model fit on the listings themselves.
 
-Filter what shows up via the **Show on map** checkboxes (Recent sales / For
-sale now / For rent now), or the **Buying / Renting / Everything** presets.
-The map toggles between an area heat (Overview) and individual pins
-(Explore); Auto chooses by zoom. Build the unified file any time without
+The For Sale, For Rent and Renting controls appear only when the data has
+listings.
+The map toggles between an area heat (Heat) and individual pins
+(Pins); Auto chooses by zoom. Build the unified file any time without
 re-running the heavy pipeline:
 
 ```powershell

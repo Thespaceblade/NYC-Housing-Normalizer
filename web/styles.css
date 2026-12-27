@@ -419,103 +419,65 @@ body {
 }
 
 /* ==========================================================================
-   AI Panel
+   Neighborhoods and Compare panels
    ========================================================================== */
 
-.ai-panel { display: flex; flex-direction: column; gap: 20px; }
+/* Hidden until the data actually contains listings or rentals. */
+.no-listings .needs-listings, .no-rentals .needs-rentals { display: none !important; }
 
-.ai-header { display: flex; align-items: center; gap: 10px; }
-.ai-avatar {
-  width: 38px; height: 38px;
-  background: var(--blue-dim);
-  border: 1px solid rgba(26,111,255,0.28);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.ai-name { font-size: 0.88rem; font-weight: 600; color: var(--text); }
-.ai-status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-.status-dot {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: var(--amber);
-  animation: pulse 2s infinite;
-}
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.panel-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 6px; }
+.panel-note { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14px; }
 
-.ai-intro { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6; }
-
-.ai-features { display: flex; flex-direction: column; gap: 16px; }
-.ai-feature { display: flex; gap: 10px; align-items: flex-start; }
-.ai-feature-icon {
-  width: 30px; height: 30px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: var(--blue);
-}
-.ai-feature strong { font-size: 0.8rem; font-weight: 600; color: var(--text); display: block; margin-bottom: 2px; }
-.ai-feature p { font-size: 0.73rem; color: var(--text-muted); line-height: 1.5; }
-
-.btn-ai-cta {
+.nta-list { list-style: none; margin-top: 12px; }
+.nta-row {
   width: 100%;
-  background: var(--blue);
-  border: none;
-  color: white;
-  font-size: 0.83rem;
-  font-weight: 600;
-  font-family: var(--font-ui);
-  padding: 12px;
-  border-radius: var(--r-md);
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.btn-ai-cta:hover { background: var(--blue-hover); }
-
-/* ==========================================================================
-   Compare Panel
-   ========================================================================== */
-
-.compare-panel { display: flex; flex-direction: column; gap: 16px; }
-.compare-header { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; color: var(--text); }
-.compare-hint { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; }
-.compare-slots { display: flex; flex-direction: column; gap: 8px; }
-.compare-slot {
   display: flex;
-  align-items: center;
   gap: 10px;
-  padding: 12px 14px;
-  border: 1px dashed var(--border);
-  border-radius: var(--r-md);
+  align-items: flex-start;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-ui);
+  padding: 10px 4px;
   cursor: pointer;
-  transition: border-color 0.15s;
 }
-.compare-slot.empty:hover { border-color: var(--border-hover); }
-.compare-slot-plus {
-  width: 26px; height: 26px;
+.nta-row:hover { background: var(--surface-2); }
+.nta-row.active { background: var(--blue-dim); }
+.nta-rank { width: 22px; flex-shrink: 0; font-size: 0.72rem; line-height: 1.6; color: var(--text-secondary); }
+.nta-body { flex: 1; min-width: 0; }
+.nta-body strong { display: block; font-size: 0.82rem; font-weight: 600; line-height: 1.35; }
+.nta-row small { display: block; font-size: 0.7rem; color: var(--text-secondary); }
+.nta-side { flex-shrink: 0; text-align: right; }
+.nta-price { font-family: var(--font-display); font-size: 1rem; }
+
+.sidebar.wide { width: min(600px, 55vw); }
+.compare-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.78rem; margin-bottom: 14px; }
+.compare-table th, .compare-table td { text-align: left; vertical-align: top; padding: 9px 6px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.compare-table th[scope="row"] { font-weight: 500; color: var(--text-secondary); font-size: 0.72rem; }
+.compare-table .best { color: var(--green); font-weight: 600; }
+.compare-open, .compare-remove { display: block; background: none; border: none; padding: 0; text-align: left; font-family: var(--font-ui); cursor: pointer; }
+.compare-open { color: var(--text); font-size: 0.8rem; font-weight: 600; line-height: 1.35; }
+.compare-remove { color: var(--text-secondary); font-size: 0.7rem; margin-top: 4px; text-decoration: underline; }
+.btn-compare {
+  width: 100%;
+  margin: 2px 0 12px;
+  padding: 10px 14px;
   background: var(--surface-2);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  color: var(--text-muted);
-  flex-shrink: 0;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--r-md);
+  color: var(--text);
+  font: 600 0.82rem var(--font-ui);
+  cursor: pointer;
 }
-.compare-slot-label { font-size: 0.8rem; color: var(--text-muted); }
+.btn-compare:hover:not(:disabled) { background: var(--surface-3); }
+.btn-compare:disabled { color: var(--text-secondary); cursor: default; }
+
+/* City sale records never have a photo, so give that space to the facts. */
+.detail-image.none { aspect-ratio: auto; height: 48px; background: transparent; }
+
+.mobile-nav { display: none; }
 
 /* ==========================================================================
    Map
@@ -530,7 +492,8 @@ body {
   position: relative;
 }
 
-#map { height: 100%; background: #0d1117; position: relative; }
+/* isolate keeps Leaflet's controls (z-index 1000) under the panels on phones */
+#map { height: 100%; background: #0d1117; position: relative; isolation: isolate; }
 
 .map-legend {
   position: absolute;
@@ -1121,14 +1084,40 @@ button.ghost:hover { background: var(--surface-2); border-color: var(--border-ho
   :root { --sidebar-w: 260px; --results-w: 300px; }
 }
 @media (max-width: 768px) {
-  .topnav-tabs { display: none; }
-  .data-badge, .topbar-freshness { display: none; }
-  body { overflow: auto; }
-  .app-shell { flex-direction: column; height: auto; }
-  .sidebar { width: 100%; height: auto; max-height: 45vh; border-right: none; border-bottom: 1px solid var(--border); }
-  .map-area { grid-template-columns: 1fr; height: 55vh; }
-  .results-panel { display: none; }
-  .detail-panel { width: 100%; }
+  :root { --tabs-h: 56px; --results-w: 100%; }
+  .topnav { padding: 0 14px; justify-content: space-between; }
+  .topnav-tabs, .data-badge, .topbar-freshness { display: none; }
+
+  /* The map always fills the screen; the other views stack over it. */
+  .app-shell { position: relative; height: calc(100dvh - var(--tabs-h)); }
+  .map-area { grid-template-columns: 1fr; }
+  .sidebar, .sidebar.wide, .results-panel { position: absolute; inset: 0; width: 100%; border: none; display: none; }
+  .sidebar { top: var(--nav-h); height: auto; z-index: 800; }
+  .results-panel { z-index: 650; }
+  body[data-view="side"] .sidebar, body[data-view="list"] .results-panel { display: flex; }
+  .detail-panel { width: 100%; border-left: none; }
+
+  .mobile-nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: var(--tabs-h);
+    z-index: 1100;
+    display: flex;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+  .mobile-nav button {
+    flex: 1;
+    background: none;
+    border: none;
+    border-top: 2px solid transparent;
+    color: var(--text-secondary);
+    font: 500 0.78rem var(--font-ui);
+    cursor: pointer;
+  }
+  .mobile-nav button.active { color: var(--text); border-top-color: var(--blue); }
+  /* 16px stops iOS from zooming in when a field is focused. */
+  .filter-input, .filter-select { font-size: 16px; }
 }
 
 /* Basemap: darken OpenStreetMap's light tiles. */

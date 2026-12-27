@@ -354,14 +354,14 @@ function stepStart(root, w) {
       <h3>What are you looking for?</h3>
       <div class="prefs-choice">
         <label><input type="radio" name="goal" value="buy"       ${w.goal === "buy"       ? "checked" : ""}> <span>Buying</span></label>
-        <label><input type="radio" name="goal" value="rent"      ${w.goal === "rent"      ? "checked" : ""}> <span>Renting</span></label>
-        <label><input type="radio" name="goal" value="both"      ${w.goal === "both"      ? "checked" : ""}> <span>Both</span></label>
+        <label class="needs-rentals"><input type="radio" name="goal" value="rent"      ${w.goal === "rent"      ? "checked" : ""}> <span>Renting</span></label>
+        <label class="needs-rentals"><input type="radio" name="goal" value="both"      ${w.goal === "both"      ? "checked" : ""}> <span>Both</span></label>
         <label><input type="radio" name="goal" value="exploring" ${w.goal === "exploring" ? "checked" : ""}> <span>Still exploring / not sure yet</span></label>
       </div>
     </div>
     <ul class="prefs-bullets">
       <li>Takes about a minute, fewer steps if you’re exploring.</li>
-      <li>Everything is stored only in this browser. Nothing is sent anywhere.</li>
+      <li>Your answers stay in this browser. A work address, if you add one, is looked up with OpenStreetMap.</li>
       <li>You can change any answer later from the sidebar.</li>
     </ul>
   `;
@@ -391,7 +391,7 @@ function stepBudget(root, w) {
       </div>` : ""}
 
     ${rent ? `
-      <div class="prefs-group">
+      <div class="prefs-group needs-rentals">
         <h3>Renting budget (USD / month)</h3>
         <div class="range-row">
           <input type="number" id="rent-min" step="100" min="0" placeholder="min" value="${w.rentBudget.min ?? ""}">
@@ -406,10 +406,10 @@ function stepBudget(root, w) {
     <div class="prefs-group">
       <h3>Home size</h3>
       <div class="prefs-grid-3">
-        <label>Min beds
+        <label class="needs-listings">Min beds
           <input type="number" id="min-beds" step="1" min="0" max="10" placeholder="any" value="${w.home.minBeds ?? ""}">
         </label>
-        <label>Min baths
+        <label class="needs-listings">Min baths
           <input type="number" id="min-baths" step="0.5" min="0" max="10" placeholder="any" value="${w.home.minBaths ?? ""}">
         </label>
         <label>Min sqft
@@ -701,9 +701,8 @@ function stepNeighborhood(root, w) {
 function stepDone(root, w) {
   root.innerHTML = `
     <p class="prefs-lede">
-      You’re all set. Listings on the map will recolor to match your priorities.
-      You can tweak any answer from the “Your preferences” button in the
-      sidebar at any time.
+      You’re all set. Homes on the map will recolor to match your priorities.
+      You can tweak any answer from the Preferences button at any time.
     </p>
     <div class="prefs-summary">${summarize(w)}</div>
   `;
@@ -741,7 +740,7 @@ function summarize(w) {
   const lines = [];
   lines.push(`<li><strong>Goal:</strong> ${goalLabel}</li>`);
   if (showBuy(w.goal))  lines.push(`<li><strong>Buying:</strong> ${fmtBudget(w.buyBudget,  "$", w.budgetKnown.buy)}</li>`);
-  if (showRent(w.goal)) lines.push(`<li><strong>Renting:</strong> ${fmtBudget(w.rentBudget, "$", w.budgetKnown.rent)}/mo</li>`);
+  if (showRent(w.goal) && !document.body.classList.contains("no-rentals")) lines.push(`<li><strong>Renting:</strong> ${fmtBudget(w.rentBudget, "$", w.budgetKnown.rent)}/mo</li>`);
 
   const bedsLine = [
     w.home.minBeds  != null ? `≥ ${w.home.minBeds} bd`   : null,
